@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Analyzer and Secure Password Generation System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Vector Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="cyber-grid-bg"></div>
+
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <div class="shield-logo">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div class="logo-pulse"></div>
+                </div>
+                <div class="brand-text">
+                    <h1>Password Strength Analyzer</h1>
+                    <p>Analyze your password security and improve your protection</p>
+                </div>
+            </div>
+            
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="analyzer">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Analyzer
+                </button>
+                <button class="tab-btn" data-tab="generator">
+                    <i class="fa-solid fa-key"></i> Generator
+                </button>
+                <button class="tab-btn" data-tab="education">
+                    <i class="fa-solid fa-graduation-cap"></i> Education
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="app-content">
+        <!-- ANALYZER TAB -->
+        <section id="analyzer" class="tab-panel active">
+            <div class="dashboard-grid">
+                
+                <!-- LEFT COLUMN: INPUT & RECOMMENDATIONS -->
+                <div class="col-left">
+                    <div class="glass-card analyzer-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-lock text-cyan"></i>
+                            <h2>Credential Analysis</h2>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="password-input">Enter Password</label>
+                            <div class="password-wrapper">
+                                <input type="password" id="password-input" placeholder="Type password here..." autocomplete="off">
+                                <button type="button" id="toggle-password" title="Show/Hide Password">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="input-actions">
+                                <button type="button" id="analyze-btn" class="btn btn-primary">
+                                    <i class="fa-solid fa-shield-virus"></i> Analyze
+                                </button>
+                                <button type="button" id="clear-btn" class="btn btn-secondary">
+                                    <i class="fa-solid fa-trash-can"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Quick Meter -->
+                        <div class="quick-strength">
+                            <div class="meter-info">
+                                <span>Strength Score</span>
+                                <span id="meter-score-percent">0%</span>
+                            </div>
+                            <div class="progress-container">
+                                <div id="strength-progress" class="progress-bar" style="width: 0%"></div>
+                            </div>
+                            <div class="meter-rating">
+                                <span>Rating: <strong id="rating-text">None</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suggestions Card -->
+                    <div class="glass-card suggestions-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-lightbulb text-warning"></i>
+                            <h2>Personalized Security Suggestions</h2>
+                        </div>
+                        <ul id="suggestions-list" class="suggestions-list">
+                            <li class="empty-state">Enter a password to begin analysis.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: RESULTS METRICS & CHECKLISTS -->
+                <div class="col-right">
+                    
+                    <!-- Score & Entropy Card -->
+                    <div class="metrics-grid">
+                        <div class="glass-card metric-card">
+                            <div class="card-header-mini">
+                                <span>Security Score</span>
+                                <i class="fa-solid fa-chart-simple text-cyan"></i>
+                            </div>
+                            <div class="metric-value" id="score-val">0<span class="max-val">/10</span></div>
+                            <div class="metric-label" id="rating-badge">Very Weak</div>
+                        </div>
+
+                        <div class="glass-card metric-card">
+                            <div class="card-header-mini">
+                                <span>Entropy Strength</span>
+                                <i class="fa-solid fa-bolt text-amber"></i>
+                            </div>
+                            <div class="metric-value" id="entropy-val">0 <span class="unit-val">bits</span></div>
+                            <div class="metric-label" id="entropy-level">Low</div>
+                        </div>
+                    </div>
+
+
+
+                    <!-- Checklist Dashboard -->
+                    <div class="glass-card checklist-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-list-check text-green"></i>
+                            <h2>Policy Checklists</h2>
+                        </div>
+                        
+                        <div class="checklist-grid">
+                            <!-- Character Rules -->
+                            <div class="check-group">
+                                <h3>Character Rules</h3>
+                                <ul class="check-list">
+                                    <li id="chk-len"><i class="fa-solid fa-xmark text-danger"></i> Min 8 Characters</li>
+                                    <li id="chk-upper"><i class="fa-solid fa-xmark text-danger"></i> Uppercase Letter (A-Z)</li>
+                                    <li id="chk-lower"><i class="fa-solid fa-xmark text-danger"></i> Lowercase Letter (a-z)</li>
+                                    <li id="chk-digit"><i class="fa-solid fa-xmark text-danger"></i> Numerical Digit (0-9)</li>
+                                    <li id="chk-symbol"><i class="fa-solid fa-xmark text-danger"></i> Special Symbol</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Vulnerability Checks -->
+                            <div class="check-group">
+                                <h3>Pattern Safeguards</h3>
+                                <ul class="check-list">
+                                    <li id="chk-common"><i class="fa-solid fa-circle-check text-green"></i> No Common Passwords</li>
+                                    <li id="chk-rep"><i class="fa-solid fa-circle-check text-green"></i> No Repeating Characters</li>
+                                    <li id="chk-seq-num"><i class="fa-solid fa-circle-check text-green"></i> No Sequential Numbers</li>
+                                    <li id="chk-seq-let"><i class="fa-solid fa-circle-check text-green"></i> No Sequential Letters</li>
+                                    <li id="chk-kbd"><i class="fa-solid fa-circle-check text-green"></i> No Keyboard Walks</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECURE PASSWORD GENERATOR TAB -->
+        <section id="generator" class="tab-panel">
+            <div class="dashboard-grid">
+                
+                <!-- Generator Parameters -->
+                <div class="col-left">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-sliders text-cyan"></i>
+                            <h2>Parameters</h2>
+                        </div>
+                        
+                        <!-- Slider -->
+                        <div class="generator-slider-group">
+                            <div class="slider-header">
+                                <span>Password Length</span>
+                                <span id="length-val">12</span>
+                            </div>
+                            <input type="range" id="gen-length" min="8" max="32" value="12">
+                        </div>
+
+                        <!-- Checkboxes -->
+                        <div class="generator-options">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="gen-upper" checked>
+                                <span class="checkmark"></span>
+                                <div>
+                                    <strong>Uppercase Letters</strong>
+                                    <small>Include capital A-Z letters</small>
+                                </div>
+                            </label>
+
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="gen-lower" checked>
+                                <span class="checkmark"></span>
+                                <div>
+                                    <strong>Lowercase Letters</strong>
+                                    <small>Include standard a-z letters</small>
+                                </div>
+                            </label>
+
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="gen-numbers" checked>
+                                <span class="checkmark"></span>
+                                <div>
+                                    <strong>Numbers</strong>
+                                    <small>Include digit values (0-9)</small>
+                                </div>
+                            </label>
+
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="gen-symbols" checked>
+                                <span class="checkmark"></span>
+                                <div>
+                                    <strong>Special Symbols</strong>
+                                    <small>Include characters like !@#$%^&*</small>
+                                </div>
+                            </label>
+                        </div>
+
+                        <button type="button" id="generate-btn" class="btn btn-primary w-full">
+                            <i class="fa-solid fa-rotate"></i> Generate Secure Password
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Generated Output -->
+                <div class="col-right">
+                    <div class="glass-card generator-output-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-key text-green"></i>
+                            <h2>Generated Password</h2>
+                        </div>
+                        
+                        <div class="output-container">
+                            <div class="output-display" id="generated-password-display">Click Generate</div>
+                            <div class="output-actions">
+                                <button type="button" id="copy-btn" class="btn-icon" title="Copy to Clipboard">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="encryption-alert">
+                            <i class="fa-solid fa-circle-info text-cyan"></i>
+                            <p>Passwords generated are cryptographically secure and generated completely in memory. They are never recorded anywhere.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- EDUCATION SECTION TAB -->
+        <section id="education" class="tab-panel">
+            <div class="education-container">
+                <div class="glass-card heading-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-graduation-cap text-cyan"></i>
+                        <h2>Cybersecurity Education Portal</h2>
+                    </div>
+                    <p>Understanding password math and authentication security is crucial in preventing breaches and unauthorized access. Learn the principles below.</p>
+                </div>
+
+                <div class="edu-grid">
+                    <!-- Column 1: Attack vectors -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-skull-crossbones text-danger"></i>
+                            <h2>How Passwords Get Cracked</h2>
+                        </div>
+                        
+                        <div class="edu-topic">
+                            <h3>Brute-Force Attacks</h3>
+                            <p>A systematic guessing attack where the hacker's computer tests all possible character combinations until it hits the correct one. Short passwords (even complex ones) can be computed in seconds.</p>
+                        </div>
+
+                        <div class="edu-topic">
+                            <h3>Dictionary Attacks</h3>
+                            <p>Instead of guessing random characters, attackers use a precompiled list of millions of words, phrases, and commonly leaked passwords. Using dictionary words like <code>monkey</code> or <code>password123</code> is highly vulnerable.</p>
+                        </div>
+
+                        <div class="edu-topic">
+                            <h3>Credential Stuffing</h3>
+                            <p>Attackers take databases of leaked username/password combos from previous breaches and automatically test them on other popular websites. If you reuse passwords, a single leak compromises all your accounts.</p>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Best practices -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-shield-heart text-green"></i>
+                            <h2>Defense-in-Depth Best Practices</h2>
+                        </div>
+
+                        <div class="edu-topic">
+                            <h3>1. Maximize Password Length</h3>
+                            <p>Password length is exponentially more powerful than character complexity. A 16-character phrase of simple words (e.g. <code>purplecowsjumpoverfences</code>) is far harder to crack than a complex 8-character string (e.g. <code>Tr0u$a4!</code>).</p>
+                        </div>
+
+                        <div class="edu-topic">
+                            <h3>2. Avoid Personal Information</h3>
+                            <p>Do not include names of pets, birthdays, sports teams, or hometowns. Attackers scan public social media profiles to customize their dictionaries before attacking.</p>
+                        </div>
+
+                        <div class="edu-topic">
+                            <h3>3. Enable Multi-Factor Authentication (MFA)</h3>
+                            <p>MFA is your secondary lock. Even if an attacker cracks or steals your password, they cannot access your account without your secondary device confirmation (OTP, authenticator apps).</p>
+                        </div>
+
+                        <div class="edu-topic">
+                            <h3>4. Use a Secure Password Manager</h3>
+                            <p>Password managers securely generate, encrypt, and autofill unique passwords for every site, meaning you only need to remember one strong master password.</p>
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Understanding Entropy -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-circle-nodes text-cyan"></i>
+                            <h2>The Mathematics of Strength</h2>
+                        </div>
+
+                        <div class="edu-topic">
+                            <h3>What is Password Entropy?</h3>
+                            <p>Entropy measures the unpredictability of a password in bits. The formula is:</p>
+                            <div class="math-box">
+                                E = L &times; log<sub>2</sub>(R)
+                            </div>
+                            <p>Where <strong>L</strong> is the password length, and <strong>R</strong> is the pool size of unique characters available (e.g. 26 lowercase, 26 uppercase, 10 numbers, 33 symbols).</p>
+                        </div>
+
+                        <div class="edu-topic">
+                            <h3>Entropy Levels Explained</h3>
+                            <ul class="entropy-legend">
+                                <li><strong class="text-danger">&lt; 40 bits (Low):</strong> Very vulnerable to instant brute-force guessing.</li>
+                                <li><strong class="text-warning">40 - 59 bits (Medium):</strong> Moderate security. Safe from online attacks but vulnerable to offline cracking.</li>
+                                <li><strong class="text-green">&ge; 60 bits (High):</strong> Strong. Practically impossible to crack within a reasonable timeframe with current supercomputers.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p><i class="fa-solid fa-circle-shield"></i> Secure Local Sandbox. Passwords are processed completely in-memory and are never stored or logged.</p>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
